@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
-import { Montserrat, Noto_Sans_KR } from "next/font/google";
+import { Montserrat } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
-
-const notoSansKr = Noto_Sans_KR({
-  variable: "--font-noto-sans-kr",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
-});
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
@@ -56,7 +50,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body className={`${notoSansKr.variable} ${montserrat.variable}`}>{children}</body>
+      <head>
+        {/* 한글 글꼴은 빌드 때 내려받지 않고 구글 글꼴 서버에서 바로 불러옵니다 (빌드 실패 방지). */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet" />
+      </head>
+      <body className={montserrat.variable}>{children}</body>
     </html>
   );
 }
