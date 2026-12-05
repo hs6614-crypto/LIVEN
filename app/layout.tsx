@@ -28,6 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
+    metadataBase: new URL("https://livenhome.co.kr"),
+    verification: {
+      other: { "naver-site-verification": "b2a40fa20aeafa298d4b927b14e44d3fd6dcb2b9" },
+    },
     openGraph: {
       title,
       description,
