@@ -30,6 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     metadataBase: new URL("https://livenhome.co.kr"),
     verification: {
+      google: "MdjEqhjj3X6gqlewA_YZ7SirLJKvpKJLJP9tlo_h3HA",
       other: { "naver-site-verification": "b2a40fa20aeafa298d4b927b14e44d3fd6dcb2b9" },
     },
     openGraph: {
