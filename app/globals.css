@@ -325,8 +325,6 @@ a.inline-button { text-decoration: underline; border: 0; background: none; paddi
 .admin-security__form { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; }
 .admin-security__form button { min-height: 46px; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero__copy { animation: hero-enter 750ms cubic-bezier(.16,1,.3,1) both; }
 
 @media (max-width: 960px) {
   .admin-grid, .admin-status, .admin-list { grid-template-columns: 1fr; }
