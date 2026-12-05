@@ -11,7 +11,7 @@ export function SiteHeader({ simple = false }: { simple?: boolean }) {
       ) : null}
       <header className={simple ? "site-header site-header--simple" : "site-header"}>
         <Link href="/" className="brand" aria-label="리브엔 홈">
-          <img src="/assets/liven-mark.png" alt="" width={46} height={34} />
+          <img src="/assets/liven-mark.svg" alt="" width={46} height={34} />
           <span>LIVEN</span>
         </Link>
         {simple ? (
