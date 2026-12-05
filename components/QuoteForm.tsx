@@ -143,7 +143,7 @@ export function QuoteForm() {
             <figure className="floorplan">
               <p className="floorplan__title">방 · 화장실 · 베란다 개수 세는 법</p>
               <p>아래 예시는 <strong>방 4, 화장실 2, 베란다 5</strong>입니다. 베란다는 출입문과 샷시를 기준으로 개수를 셉니다.</p>
-              <img src="/assets/floorplan-example.jpg" alt="평면도 예시: 방 4개, 화장실 2개, 번호 1부터 5까지 표시된 베란다 5개" />
+              <img src="/assets/floorplan-example.svg" alt="평면도 예시: 방 4개, 화장실 2개, 번호 1부터 5까지 표시된 베란다 5개" />
               <figcaption>잘 모르시겠다면 상담시 말씀해주세요.</figcaption>
             </figure>
             <Group title="건물 유형">
