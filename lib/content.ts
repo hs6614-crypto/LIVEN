@@ -859,6 +859,32 @@ export async function markQuoteSynced(idValue: unknown, officeIdValue: unknown) 
   await db.prepare("UPDATE quote_requests SET synced_at = ?, office_id = ? WHERE id = ?").bind(Date.now(), cleanString(officeIdValue), id).run();
 }
 
+// LIVEN OFFICE 연동 점검용: 최근 요청이 홈페이지까지 왔는지 기록합니다.
+export async function recordOfficeAttempt(info: { ok: boolean; reason: string; agent: string; keyLength: number }) {
+  const db = runtimeEnv.DB;
+  if (!db) return;
+  try {
+    await db.prepare(
+      "CREATE TABLE IF NOT EXISTS office_sync_log (at INTEGER NOT NULL, ok INTEGER NOT NULL, reason TEXT NOT NULL, agent TEXT NOT NULL, key_length INTEGER NOT NULL)",
+    ).run();
+    await db.prepare("INSERT INTO office_sync_log (at, ok, reason, agent, key_length) VALUES (?, ?, ?, ?, ?)")
+      .bind(Date.now(), info.ok ? 1 : 0, info.reason.slice(0, 200), info.agent.slice(0, 200), info.keyLength).run();
+    await db.prepare("DELETE FROM office_sync_log WHERE at < ?").bind(Date.now() - 7 * 24 * 3600 * 1000).run();
+  } catch {
+    // 기록 실패는 무시합니다.
+  }
+}
+
+export async function listOfficeAttempts() {
+  const db = requireDb();
+  try {
+    const result = await db.prepare("SELECT at, ok, reason, agent, key_length FROM office_sync_log ORDER BY at DESC LIMIT 20").all();
+    return result.results ?? [];
+  } catch {
+    return [];
+  }
+}
+
 function safeJson<T>(value: string, fallback: T): T {
   try { return JSON.parse(value) as T; } catch { return fallback; }
 }
