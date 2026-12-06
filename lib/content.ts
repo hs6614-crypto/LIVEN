@@ -1,4 +1,5 @@
 import { database, type Database } from "./database";
+import { notifyNewQuote } from "./notify";
 import { del, head } from "@vercel/blob";
 
 export type PortfolioItem = {
@@ -794,6 +795,7 @@ export async function createQuoteRequest(payload: unknown) {
   await db.prepare(
     "INSERT INTO quote_requests (id, status, created_at, answers, photos) VALUES (?, 'new', ?, ?, ?)",
   ).bind(id, Date.now(), JSON.stringify(answers), JSON.stringify(photos)).run();
+  await notifyNewQuote(answers, photos.length);
   return { id };
 }
 
