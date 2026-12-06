@@ -87,7 +87,7 @@ export function corsHeaders(request: Request) {
 }
 
 export function verifyOfficeKey(request: Request) {
-  const key = process.env.OFFICE_SYNC_KEY;
-  const given = request.headers.get("x-office-key") ?? "";
+  const key = process.env.OFFICE_SYNC_KEY?.trim();
+  const given = (request.headers.get("x-office-key") ?? "").trim();
   if (!key || key.length < 16 || given !== key) throw new Error("연동 키가 올바르지 않습니다.");
 }
