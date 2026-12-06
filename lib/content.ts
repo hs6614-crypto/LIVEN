@@ -836,6 +836,29 @@ export async function deleteQuoteRequest(idValue: unknown) {
   await Promise.all(safeJson<string[]>(existing.photos, []).map((src) => deleteImage(src).catch(() => undefined)));
 }
 
+export async function listUnsyncedQuoteRequests(): Promise<QuoteRequest[]> {
+  const db = requireDb();
+  await ensureSchema(db);
+  const result = await db.prepare(
+    "SELECT id, status, created_at, answers, photos FROM quote_requests WHERE synced_at IS NULL ORDER BY created_at ASC LIMIT 50",
+  ).all<QuoteRow>();
+  return (result.results ?? []).map((row) => ({
+    id: row.id,
+    status: row.status === "contacted" || row.status === "done" ? row.status : "new",
+    createdAt: new Date(row.created_at).toISOString(),
+    answers: safeJson<Record<string, unknown>>(row.answers, {}),
+    photos: safeJson<string[]>(row.photos, []),
+  }));
+}
+
+export async function markQuoteSynced(idValue: unknown, officeIdValue: unknown) {
+  const id = cleanString(idValue);
+  if (!id) throw new Error("견적을 선택해 주세요.");
+  const db = requireDb();
+  await ensureSchema(db);
+  await db.prepare("UPDATE quote_requests SET synced_at = ?, office_id = ? WHERE id = ?").bind(Date.now(), cleanString(officeIdValue), id).run();
+}
+
 function safeJson<T>(value: string, fallback: T): T {
   try { return JSON.parse(value) as T; } catch { return fallback; }
 }
@@ -967,12 +990,14 @@ async function ensureSchema(db: Database) {
   await ensureColumn(db, "portfolio_items", "sort_order", "INTEGER NOT NULL DEFAULT 0");
   await ensureColumn(db, "reviews", "sort_order", "INTEGER NOT NULL DEFAULT 0");
   await ensureColumn(db, "reviews", "highlight", "TEXT NOT NULL DEFAULT ''");
+  await ensureColumn(db, "quote_requests", "synced_at", "INTEGER");
+  await ensureColumn(db, "quote_requests", "office_id", "TEXT NOT NULL DEFAULT ''");
   await ensureSeedContent(db);
 }
 
 async function ensureColumn(
   db: Database,
-  table: "portfolio_items" | "reviews" | "review_images",
+  table: "portfolio_items" | "reviews" | "review_images" | "quote_requests",
   column: string,
   definition: string,
 ) {
