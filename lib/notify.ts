@@ -27,9 +27,13 @@ const labels: [string, string][] = [
 ];
 
 export async function notifyNewQuote(answers: Record<string, unknown>, photoCount: number) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return;
+  // 복사할 때 딸려 온 앞뒤 공백·줄바꿈은 무시합니다.
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+  if (!token || !chatId) {
+    console.warn("[텔레그램 알림] TELEGRAM_BOT_TOKEN 또는 TELEGRAM_CHAT_ID가 없어 알림을 보내지 않았습니다.");
+    return;
+  }
 
   const lines = [
     "🧹 리브엔 새 견적 요청",
@@ -46,13 +50,19 @@ export async function notifyNewQuote(answers: Record<string, unknown>, photoCoun
   lines.push("", "관리자 화면: https://livenhome.co.kr/admin");
 
   try {
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text: lines.join("\n").slice(0, 4000) }),
       signal: AbortSignal.timeout(5000),
     });
-  } catch {
-    // 알림 실패는 무시합니다. 견적은 관리자 화면에서 확인할 수 있습니다.
+    if (!response.ok) {
+      // 실패 이유(예: Unauthorized = 토큰 오류, chat not found = 채팅 ID 오류)를 Vercel 로그에 남깁니다.
+      const detail = await response.text().catch(() => "");
+      console.error(`[텔레그램 알림] 전송 실패 (${response.status}): ${detail.slice(0, 300)}`);
+    }
+  } catch (error) {
+    // 알림 실패는 견적 저장에 영향을 주지 않습니다. 견적은 관리자 화면에서 확인할 수 있습니다.
+    console.error("[텔레그램 알림] 전송 중 오류:", error instanceof Error ? error.message : error);
   }
 }
